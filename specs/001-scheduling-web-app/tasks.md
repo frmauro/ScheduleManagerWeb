@@ -322,15 +322,15 @@ description: "Lista de tarefas da implementação do ScheduleManager Web"
 
 ### Testes da User Story 7 ⚠️
 
-- [ ] T146 [P] [US7] Escrever o teste de contrato `src/app/core/api/notifications.api.spec.ts` (#31 `listMine` com `type`, `page`, `pageSize`) e `src/app/features/notifications/notifications.page.spec.ts`: filtro `tipo` na URL; o link aponta para `/cliente/agendamentos/:id`, `/prestador/agendamentos/:id` ou `/admin/agendamentos/:id` conforme o perfil; estado vazio
+- [X] T146 [P] [US7] Escrever o teste de contrato `src/app/core/api/notifications.api.spec.ts` (#31 `listMine` com `type`, `page`, `pageSize`) e `src/app/features/notifications/notifications.page.spec.ts`: filtro `tipo` na URL; o link aponta para `/cliente/agendamentos/:id`, `/prestador/agendamentos/:id` ou `/admin/agendamentos/:id` conforme o perfil; estado vazio
 
 ### Implementação da User Story 7
 
-- [ ] T147 [P] [US7] Criar `src/app/core/api/notifications.api.ts` (#31) até a parte de T146 passar
-- [ ] T148 [P] [US7] Criar `src/app/core/i18n/notifications.messages.ts` (títulos, filtro por tipo, "Sem notificações", rótulos de situação, tentativas, agendada para, enviada em)
-- [ ] T149 [US7] Criar `src/app/features/notifications/notifications.page.ts` (`?tipo=&pagina=`): lista da mais recente para a mais antiga com assunto, conteúdo (texto puro, **sem** `innerHTML`), tipo, situação, tentativas, `scheduledFor`, `sentAt`, `createdAt` e o link para o agendamento por perfil (FR-049); até T146 passar
-- [ ] T150 [US7] Registrar a página em `src/app/features/customer/customer.routes.ts` (`notificacoes`), `src/app/features/provider/provider.routes.ts` (`notificacoes`) e `src/app/features/admin/admin.routes.ts` (`minhas-notificacoes`), e conferir os links no `app-header`
-- [ ] T151 [US7] Acrescentar a `src/e2e/booking.e2e.ts` uma verificação de US7: após a reserva e a confirmação pela API, o cliente vê "Agendamento criado" e "Confirmado" na caixa e abre o detalhe pelo link
+- [X] T147 [P] [US7] Criar `src/app/core/api/notifications.api.ts` (#31) até a parte de T146 passar
+- [X] T148 [P] [US7] Criar `src/app/core/i18n/notifications.messages.ts` (títulos, filtro por tipo, "Sem notificações", rótulos de situação, tentativas, agendada para, enviada em)
+- [X] T149 [US7] Criar `src/app/features/notifications/notifications.page.ts` (`?tipo=&pagina=`): lista da mais recente para a mais antiga com assunto, conteúdo (texto puro, **sem** `innerHTML`), tipo, situação, tentativas, `scheduledFor`, `sentAt`, `createdAt` e o link para o agendamento por perfil (FR-049); até T146 passar
+- [X] T150 [US7] Registrar a página em `src/app/features/customer/customer.routes.ts` (`notificacoes`), `src/app/features/provider/provider.routes.ts` (`notificacoes`) e `src/app/features/admin/admin.routes.ts` (`minhas-notificacoes`), e conferir os links no `app-header`
+- [X] T151 [US7] Acrescentar a `src/e2e/booking.e2e.ts` uma verificação de US7: após a reserva e a confirmação pela API, o cliente vê "Agendamento criado" e "Confirmado" na caixa e abre o detalhe pelo link
 
 **Checkpoint**: notificações visíveis nas 3 áreas.
 

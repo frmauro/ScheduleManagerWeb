@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import type {
   AppointmentSummary,
   LocalDate,
+  Notification,
   Page as ApiPage,
   Service,
 } from '../app/core/models/api-models';
@@ -192,6 +193,55 @@ test('resumo sem violações de acessibilidade, inclusive em 360 px', async ({ p
   );
   expect(overflow).toBe(false);
   await expectNoA11yViolations(page);
+  await customer.api.dispose();
+  await setup.provider.api.dispose();
+});
+
+test('US7: após reservar e o prestador confirmar, a caixa mostra Criado e Confirmado com link', async ({
+  page,
+}) => {
+  const setup = await providerWithService(false);
+  const customer = await createCustomer();
+  const slot = (await getAvailability(setup.provider.providerId, setup.service.id, setup.date))
+    .slots[0];
+  if (!slot) {
+    throw new Error('sem horários');
+  }
+  const created = await bookAppointment(customer, {
+    providerId: setup.provider.providerId,
+    serviceId: setup.service.id,
+    startAt: slot.startAt,
+  });
+  await setup.provider.api.post(`/appointments/${created.id}/confirm`, undefined, {
+    'If-Match': `W/"${created.version}"`,
+  });
+  // As notificações são geradas pela API; espera as duas aparecerem.
+  await expect
+    .poll(
+      async () => (await customer.api.get<ApiPage<Notification>>('/notifications/me')).items.length,
+    )
+    .toBeGreaterThanOrEqual(2);
+
+  await injectSession(page, customer);
+  await page.goto('/cliente/notificacoes');
+  const items = page.getByTestId('notification');
+  await expect(
+    items.getByTestId('notification-type').filter({ hasText: 'Agendamento criado' }),
+  ).toHaveCount(1);
+  await expect(
+    items.getByTestId('notification-type').filter({ hasText: 'Confirmado' }),
+  ).toHaveCount(1);
+  await expectNoA11yViolations(page);
+
+  await page.getByLabel('Tipo').selectOption({ label: 'Confirmado' });
+  await page.getByRole('button', { name: 'Filtrar' }).click();
+  await expect(page).toHaveURL(/tipo=AppointmentConfirmed/);
+  await expect(items).toHaveCount(1);
+
+  await items.first().getByRole('link', { name: 'Ver agendamento' }).click();
+  await expect(page).toHaveURL(new RegExp(`/cliente/agendamentos/${created.id}$`));
+  await expect(page.getByTestId('appointment-status')).toContainText('Confirmado');
+
   await customer.api.dispose();
   await setup.provider.api.dispose();
 });
