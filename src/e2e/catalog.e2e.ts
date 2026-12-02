@@ -77,7 +77,10 @@ test('US1 #2: os filtros sobrevivem a recarregar e a voltar', async ({ page }) =
   await expect(page.getByLabel('Cidade')).toHaveValue(CITY);
 
   await page.getByRole('link', { name: new RegExp(manaus.displayName) }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // A busca também tem um h1: espere a navegação terminar antes de voltar, senão o goBack
+  // acontece antes do pushState e volta para a entrada anterior (`/`, sem filtros).
+  await expect(page).toHaveURL(new RegExp(`/prestadores/${manaus.providerId}`));
+  await expect(page.getByRole('heading', { level: 1, name: manaus.displayName })).toBeVisible();
   await page.goBack();
   await expect(page.getByLabel('Cidade')).toHaveValue(CITY);
   await expect(page.getByRole('link', { name: new RegExp(manaus.displayName) })).toBeVisible();
@@ -109,4 +112,12 @@ test('US1 #7: busca sem resultado oferece "Limpar filtros"', async ({ page }) =>
   await page.getByRole('main').getByRole('button', { name: 'Limpar filtros' }).first().click();
   await expect(page).not.toHaveURL(/q=/);
   await expect(page.getByLabel('Nome do estabelecimento')).toHaveValue('');
+});
+
+test('T164: página além do fim mostra estado próprio e volta à primeira', async ({ page }) => {
+  await page.goto('/?pagina=9999');
+  await expect(page.getByText('Esta página não existe.')).toBeVisible();
+  await page.getByTestId('first-page-link').click();
+  await expect(page).not.toHaveURL(/pagina=/);
+  await expect(page.getByText('Esta página não existe.')).toHaveCount(0);
 });
