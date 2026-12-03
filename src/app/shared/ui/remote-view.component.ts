@@ -9,6 +9,7 @@ import {
   inject,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import type { RemoteState } from '../state/remote-state';
 import { EmptyStateComponent } from './empty-state.component';
 import { ErrorStateComponent } from './error-state.component';
@@ -37,7 +38,13 @@ export class RemoteReadyDirective<T> {
 @Component({
   selector: 'sm-remote-view',
   standalone: true,
-  imports: [NgTemplateOutlet, SkeletonComponent, EmptyStateComponent, ErrorStateComponent],
+  imports: [
+    NgTemplateOutlet,
+    RouterLink,
+    SkeletonComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (state().status) {
@@ -45,9 +52,22 @@ export class RemoteReadyDirective<T> {
         <sm-skeleton [rows]="skeletonRows()" />
       }
       @case ('empty') {
-        <sm-empty-state [title]="emptyTitle()" [description]="emptyDescription()">
-          <ng-content select="[smEmptyAction]" />
-        </sm-empty-state>
+        @if (pastEnd(state())) {
+          <sm-empty-state [title]="states.pastEndTitle" [description]="states.pastEndDescription">
+            <a
+              class="sm-link"
+              routerLink="."
+              [queryParams]="{ pagina: null }"
+              queryParamsHandling="merge"
+              data-testid="first-page-link"
+              >{{ states.firstPage }}</a
+            >
+          </sm-empty-state>
+        } @else {
+          <sm-empty-state [title]="emptyTitle()" [description]="emptyDescription()">
+            <ng-content select="[smEmptyAction]" />
+          </sm-empty-state>
+        }
       }
       @case ('error') {
         @if (errorOf(state()); as error) {
@@ -72,6 +92,12 @@ export class RemoteViewComponent<T> {
   readonly retry = output<void>();
 
   protected readonly ready = contentChild(RemoteReadyDirective<T>);
+  protected readonly states = COMMON_MESSAGES.states;
+
+  /** Página além da última (T164): estado vazio próprio, com volta à primeira página. */
+  protected pastEnd(state: RemoteState<T>): boolean {
+    return state.status === 'empty' && state.pastEnd === true;
+  }
 
   protected errorOf(state: RemoteState<T>) {
     return state.status === 'error' ? state.error : null;

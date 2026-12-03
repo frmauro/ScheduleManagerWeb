@@ -18,6 +18,9 @@ export const COMMON_MESSAGES = {
     genericError: 'Algo deu errado. Tente novamente.',
     supportCode: 'Código para suporte',
     sending: 'Enviando…',
+    pastEndTitle: 'Esta página não existe.',
+    pastEndDescription: 'A lista tem menos páginas do que o endereço indica.',
+    firstPage: 'Voltar à primeira página',
   },
   pagination: {
     label: 'Paginação',

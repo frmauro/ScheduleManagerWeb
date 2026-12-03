@@ -7,7 +7,7 @@ import { isApiError, ApiError } from '../../core/errors/api-error';
 export type RemoteState<T> =
   | { readonly status: 'idle' }
   | { readonly status: 'loading' }
-  | { readonly status: 'empty' }
+  | { readonly status: 'empty'; readonly pastEnd?: boolean }
   | { readonly status: 'ready'; readonly value: T }
   | { readonly status: 'error'; readonly error: ApiError };
 
@@ -37,13 +37,46 @@ export function isEmptyCollection(value: unknown): boolean {
   return false;
 }
 
+interface PageMeta {
+  readonly page: number;
+  readonly totalPages: number;
+}
+
+function isPageMeta(value: unknown): value is PageMeta {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as { page?: unknown }).page === 'number' &&
+    typeof (value as { totalPages?: unknown }).totalPages === 'number'
+  );
+}
+
+/**
+ * Página pedida além da última (`?pagina=` maior que `totalPages`), procurando os metadados no
+ * próprio valor ou num campo `page` (ex.: `{ page, zones }`).
+ */
+export function isPastLastPage(value: unknown): boolean {
+  const meta = isPageMeta(value)
+    ? value
+    : typeof value === 'object' && value !== null && isPageMeta((value as { page?: unknown }).page)
+      ? (value as { page: PageMeta }).page
+      : null;
+  return meta !== null && meta.page > 1 && meta.page > meta.totalPages;
+}
+
 /** Converte uma requisição em fluxo de `RemoteState`, começando em `loading`. */
 export function toRemoteState<T>(
   source: Observable<T>,
   isEmpty: (value: T) => boolean = isEmptyCollection,
 ): Observable<RemoteState<T>> {
   return source.pipe(
-    map((value): RemoteState<T> => (isEmpty(value) ? { status: 'empty' } : ready(value))),
+    map((value): RemoteState<T> =>
+      isEmpty(value)
+        ? isPastLastPage(value)
+          ? { status: 'empty', pastEnd: true }
+          : { status: 'empty' }
+        : ready(value),
+    ),
     startWith(LOADING),
     catchError((error: unknown) => of(failed(error))),
   );
