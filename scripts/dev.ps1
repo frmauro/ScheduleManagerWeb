@@ -71,12 +71,14 @@ if (Test-Port $ApiPort) {
     -WorkingDirectory (Resolve-Path $ApiDir) `
     -RedirectStandardOutput $logFile -RedirectStandardError "$logFile.err" `
     -WindowStyle Hidden -PassThru
+  # Guarda o handle já: sem isso, o ExitCode de um processo encerrado volta vazio.
+  $null = $apiProcess.Handle
 
   $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
   while (-not (Test-Port $ApiPort)) {
     if ($apiProcess.HasExited) {
       Write-Host "A API terminou ao iniciar (código $($apiProcess.ExitCode)). Últimas linhas do log:" -ForegroundColor Red
-      Get-Content $logFile, "$logFile.err" -Tail 20 -ErrorAction SilentlyContinue
+      Get-Content $logFile, "$logFile.err" -Tail 20 -Encoding UTF8 -ErrorAction SilentlyContinue
       exit 1
     }
     if ((Get-Date) -gt $deadline) {
