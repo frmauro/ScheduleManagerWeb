@@ -61,3 +61,11 @@ For more information on using the Angular CLI, including detailed command refere
 
 ## User Admin
 { "email": "admin@schedulemanager.local", "password": "Admin12345" }
+
+## User Fornecedor
+email: josesilvaar@gmail.com
+senha: Jose123!@#
+
+## User cliente
+email: frmauro8@gmail.com
+senha: xico12345
